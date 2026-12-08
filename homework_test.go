@@ -190,9 +190,15 @@ func TestMerge(t *testing.T) {
 	}{
 		{"Example 1", [][]int{{1, 3}, {2, 6}, {8, 10}, {15, 18}}, [][]int{{1, 6}, {8, 10}, {15, 18}}},
 		{"Example 2", [][]int{{1, 4}, {4, 5}}, [][]int{{1, 5}}},
+		{"Empty", [][]int{}, [][]int{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			original := make([][]int, len(tt.intervals))
+			for i, interval := range tt.intervals {
+				original[i] = append([]int(nil), interval...)
+			}
+
 			got := Merge(tt.intervals)
 			// Sort result to ensure order doesn't affect correctness if logic varies,
 			// though standard merge intervals usually returns sorted.
@@ -202,6 +208,9 @@ func TestMerge(t *testing.T) {
 			})
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("Merge() = %v, want %v", got, tt.want)
+			}
+			if !reflect.DeepEqual(tt.intervals, original) {
+				t.Errorf("Merge() modified intervals: got %v, want %v", tt.intervals, original)
 			}
 		})
 	}

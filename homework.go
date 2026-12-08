@@ -9,21 +9,11 @@ import (
 // 1. 只出现一次的数字
 // 给定一个非空整数数组，除了某个元素只出现一次以外，其余每个元素均出现两次。找出那个只出现了一次的元素。
 func SingleNumber(nums []int) int {
-	elements := make(map[int]int)
-	for _, num := range nums {
-		value, ok := elements[num]
-		if ok {
-			elements[num] = value + 1
-		} else {
-			elements[num] = 1
-		}
+	r := 0
+	for _, n := range nums {
+		r ^= n
 	}
-	for key, value := range elements {
-		if value == 1 {
-			return key
-		}
-	}
-	panic("没有找到出现一次的元素")
+	return r
 }
 
 // 2. 回文数
@@ -34,10 +24,10 @@ func IsPalindrome(x int) bool {
 	}
 
 	str := strconv.Itoa(x)
-	len := len(str)
+	n := len(str)
 	flag := true
-	for i := 0; i < len; i++ {
-		if str[i] != str[len-i-1] {
+	for i := 0; i < n; i++ {
+		if str[i] != str[n-i-1] {
 			flag = false
 			break
 		}
@@ -70,31 +60,26 @@ func IsValid(s string) bool {
 // 4. 最长公共前缀
 // 查找字符串数组中的最长公共前缀
 func LongestCommonPrefix(strs []string) string {
+	if len(strs) == 0 {
+		return ""
+	}
+	base := []rune(strs[0])
 	pos := 0
-	str := strs[0]
-	for i := 0; i < len(str); i++ {
-		s := str[i]
-		endFlag := false
-		for _, v := range strs {
-			if i == len(v) || s != v[i] {
-				endFlag = true
-				break
+	for i := 0; i < len(base); i++ {
+		for _, s := range strs[1:] {
+			r := []rune(s)
+			if i >= len(r) || r[i] != base[i] {
+				return string(base[:pos])
 			}
-		}
-		if endFlag {
-			break
 		}
 		pos++
 	}
-
-	if pos == 0 {
-		return ""
-	}
-	return str[0:pos]
+	return string(base[:pos])
 }
 
 // 5. 加一
 // 给定一个由整数组成的非空数组所表示的非负整数，在该数的基础上加一
+// 该函数会原地修改输入数组，并返回修改后的数组
 func PlusOne(digits []int) []int {
 	len := len(digits)
 	pos := len - 1
@@ -134,18 +119,25 @@ func RemoveDuplicates(nums []int) int {
 // 以数组 intervals 表示若干个区间的集合，其中单个区间为 intervals[i] = [starti, endi] 。
 // 请你合并所有重叠的区间，并返回一个不重叠的区间数组，该数组需恰好覆盖输入中的所有区间。
 func Merge(intervals [][]int) [][]int {
+	if len(intervals) == 0 {
+		return [][]int{}
+	}
 
-	// 先对原始数组按起始位置排序
-	sort.Slice(intervals, func(i, j int) bool {
-		return intervals[i][0] < intervals[j][0]
+	sorted := make([][]int, len(intervals))
+	for i, interval := range intervals {
+		sorted[i] = append([]int(nil), interval...)
+	}
+
+	sort.Slice(sorted, func(i, j int) bool {
+		return sorted[i][0] < sorted[j][0]
 	})
 
-	lens := len(intervals)
+	lens := len(sorted)
 	var result [][]int
 	//第一个区间先添加进去
-	result = append(result, intervals[0])
+	result = append(result, sorted[0])
 	for i := 1; i < lens; i++ {
-		interval := intervals[i]
+		interval := sorted[i]
 		inner := result[len(result)-1]
 		// 存在重叠
 		if interval[0] <= inner[1] {
